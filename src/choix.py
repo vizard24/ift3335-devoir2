@@ -9,7 +9,8 @@ reponses.txt.
 """
 
 # Prénom, Nom et Matricule de chaque membre de l'équipe :
-#
+# Santiago, Rueda 20258577
+# Maxim Bérard 20304817
 #
 
 CHOIX = {

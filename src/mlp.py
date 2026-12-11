@@ -96,7 +96,35 @@ def backward(params, cache, y):
 
     Ne modifie ni cache ni params.
     """
-    raise NotImplementedError("backward")
+        # valeurs de forward nécessaires pour backward
+    A = cache["A"]
+    Zs = cache["Z"]
+    n = len(y)
+    nb_couches = len(params)
+    probs = A[-1]
+
+    #encodage « one-hot » de y
+    Y = np.zeros_like(probs)
+    Y[np.arange(n), y] = 1
+
+    # Calcul de delta pour la couche de sortie
+    delta = (probs - Y) / n
+    dparams = []
+
+    for i in range(nb_couches - 1, -1, -1):  # de la dernière à la première couche
+        
+        W, b = params[i] # on recupere les poids et bias de la couche
+
+        dW = A[i].T @ delta # par rapport à W
+        db = np.sum(delta, axis=0) # par rapport à b
+
+        dparams.append((dW, db))  # inserer le gradient 
+
+        if i > 0:  # pas de delta pour la premiere couche
+            delta = (delta @ W.T) * (Zs[i-1] > 0)  
+
+    dparams.reverse()  # remettre dans l'ordre des couches
+    return dparams
 
 
 def train(params, X, y, lr, epochs, batch_size, rng, X_val=None, y_val=None):

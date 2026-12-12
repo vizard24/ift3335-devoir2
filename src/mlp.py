@@ -32,7 +32,7 @@ def init_params(layer_sizes, rng):
 
 def relu(Z):
     """Activation des couches cachées : max(0, z) pour chaque élément de Z."""
-    raise NotImplementedError("relu")
+    return np.maximum(0.0, Z)
 
 
 def softmax(Z):
@@ -43,7 +43,8 @@ def softmax(Z):
     ATTENTION : le résultat doit rester juste pour des valeurs de l'ordre de
     1000, où np.exp déborde.
     """
-    raise NotImplementedError("softmax")
+    z_k = Z - np.max(Z, axis=1, keepdims=True)
+    return np.exp(z_k) / np.sum(np.exp(z_k), axis=1, keepdims=True)
 
 
 def forward(params, X):
@@ -54,7 +55,22 @@ def forward(params, X):
           cache["A"][0] = X ;  cache["A"][i + 1] = sortie de la couche i
           cache["Z"][i] = Z de la couche i, avant activation
     """
-    raise NotImplementedError("forward")
+    A = [X]      # garde la sortie de chaque couche
+    Zs = []       # garde le Z de chaque couche avant activation
+    nb_couches = len(params)
+    
+    for i, (W, b) in enumerate(params):
+        z = A[-1] @ W + b # Calcul du Z de la couche i Z = A @ W + b,
+        Zs.append(z)
+
+        if i < nb_couches - 1:
+            a = relu(z)
+        else:
+            a = softmax(z) # dernière couche : softmax
+        A.append(a)
+
+    cache = {"A": A, "Z": Zs}  #  {"A": [...], "Z": [...]} pour backward
+    return A[-1], cache # probs = A[-1]
 
 
 def cross_entropy(probs, y):
@@ -65,7 +81,10 @@ def cross_entropy(probs, y):
     y : vraie classe de chaque exemple, tableau (n,) d'entiers.
     Une probabilité inférieure à 1e-12 compte comme 1e-12 (jamais de log(0)).
     """
-    raise NotImplementedError("cross_entropy")
+    n = probs.shape[0]
+    probss = np.maximum(probs, 1e-12)  # éviter log(0)
+    perte = -np.mean(np.log(probss[np.arange(n), y]))
+    return perte
 
 
 def backward(params, cache, y):
@@ -77,7 +96,35 @@ def backward(params, cache, y):
 
     Ne modifie ni cache ni params.
     """
-    raise NotImplementedError("backward")
+        # valeurs de forward nécessaires pour backward
+    A = cache["A"]
+    Zs = cache["Z"]
+    n = len(y)
+    nb_couches = len(params)
+    probs = A[-1]
+
+    #encodage « one-hot » de y
+    Y = np.zeros_like(probs)
+    Y[np.arange(n), y] = 1
+
+    # Calcul de delta pour la couche de sortie
+    delta = (probs - Y) / n
+    dparams = []
+
+    for i in range(nb_couches - 1, -1, -1):  # de la dernière à la première couche
+        
+        W, b = params[i] # on recupere les poids et bias de la couche
+
+        dW = A[i].T @ delta # par rapport à W
+        db = np.sum(delta, axis=0) # par rapport à b
+
+        dparams.append((dW, db))  # inserer le gradient 
+
+        if i > 0:  # pas de delta pour la premiere couche
+            delta = (delta @ W.T) * (Zs[i-1] > 0)  
+
+    dparams.reverse()  # remettre dans l'ordre des couches
+    return dparams
 
 
 def train(params, X, y, lr, epochs, batch_size, rng, X_val=None, y_val=None):

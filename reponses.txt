@@ -120,27 +120,45 @@ sante et urgence de garde dominent la priorite.
 L'arbre compte 365 noeuds, 183 feuilles et atteint la profondeur max 12, 
 ce qui montre un decoupage fin des cas particuliers.
 
+  1. « La sante de l'enfant rend-elle la garderie non recommandee? »
+     Si oui : not_recom (2 576 dossiers, aucune erreur).
+
+  2. Sinon : « La garde actuelle est-elle tres critique? » (has_nurs=very_crit)
+     Si oui : surtout spec_prior (895 sur 1 023).
+
+  3. Sinon : « Est-elle critique? » (has_nurs=critical)
+     Si non : surtout priority, et tous les very_recom.
+
+Plausible : la sante est un critere eliminatoire, et une garde critique
+signifie une famille en urgence.
+
+Taille : 365 noeuds, 183 feuilles (183 regles), profondeur 12. Les regles
+sont complexes : un refus s'explique en 1 condition, d'autres dossiers
+en 12. L'arbre entier n'est pas lisible d'un coup d'oeil.
+
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
-    La classe very_recom : 0.9706 en test (68 exemples), contre 1.0000 pour not_recom, 
-    0.9914 pour spec_prior et 0.9829 pour priority.
+    very_recom : 0.9706 (68 exemples), contre 0.9829 a 1.0000 pour les autres.
 
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
-    Ni l'un ni l'autre : l'entrainement (0.9951) et le test (0.9911) sont tres eleves 
-    et quasi identiques (ecart de 0.0040).
+    Ni l'un ni l'autre : 0.9951 en entrainement, 0.9911 en test.
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
-    La classe very_recom ne represente que 3 % des donnees (198 en entrainement) 
-    et les coupures gloutonnes sur attributs binaires (one-hot) fragmentent l'espace jusqu'a la limite max_depth=12, 
-    laissant quelques feuilles moins pures.
+    very_recom (3 % des dossiers) rapporte peu de gain d'information,
+    donc l'arbre ne l'isole que tout en bas. La profondeur maximale (12)
+    l'arrete avant que toutes les feuilles soient pures : quelques
+    very_recom restent melanges avec priority.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
-    Oui : l'arbre atteint 0.9911 en test (1.0000 sur not_recom) tout en fournissant des regles claires et explicables des les premiers noeuds.
+    Oui : 0.9911 en test, et chaque decision s'explique par une suite de
+    conditions, comme l'exige le comite d'appel.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
-    Un MLP aurait moins bien convenu : meme avec de bonnes performances sur 7 774 dossiers, 
-    il reste une boite noire impossible a justifier aux familles devant le comite d'appel.
+    Naive Bayes aurait moins bien convenu : il suppose les attributs
+    independants sachant la classe, alors que les agents raisonnaient par
+    cas (la finance pese selon la sante et la famille). Il ne capte pas
+    ces interactions, et une somme de poids s'explique mal a une famille.
 
 
 

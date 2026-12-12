@@ -102,20 +102,27 @@ Les mots les plus en faveur de ham sont des pronoms et termes de conversation qu
 Question 3.2 (7 points) - Scénario S2
 
 (a) Résultats - exactitude en entraînement, en validation et en test :
+Entrainement : 0.9951 | Validation : 0.9849 | Test : 0.9911
 
 (b) Ce que le modèle a appris (3 points) :
+La premiere question demande si health=not_recom : si oui, le dossier est classe not_recom (2 576 cas sur 2 576). Sinon, l'arbre demande si la garde actuelle est tres critique (has_nurs=very_crit), puis critique (has_nurs=critical) ou si health=priority. C'est tres plausible : sante et urgence de garde dominent la priorite. L'arbre compte 365 noeuds, 183 feuilles et atteint la profondeur max 12, ce qui montre un decoupage fin des cas particuliers.
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
+    La classe very_recom : 0.9706 en test (68 exemples), contre 1.0000 pour not_recom, 0.9914 pour spec_prior et 0.9829 pour priority.
 
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
+    Ni l'un ni l'autre : l'entrainement (0.9951) et le test (0.9911) sont tres eleves et quasi identiques (ecart de 0.0040).
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
+    La classe very_recom ne represente que 3 % des donnees (198 en entrainement) et les coupures gloutonnes sur attributs binaires (one-hot) fragmentent l'espace jusqu'a la limite max_depth=12, laissant quelques feuilles moins pures.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
+    Oui : l'arbre atteint 0.9911 en test (1.0000 sur not_recom) tout en fournissant des regles claires et explicables des les premiers noeuds.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
+    Un MLP aurait moins bien convenu : meme avec de bonnes performances sur 7 774 dossiers, il reste une boite noire impossible a justifier aux familles devant le comite d'appel.
 
 
 

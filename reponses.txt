@@ -9,6 +9,7 @@
 Prénom, Nom et Matricule de chaque membre de l'équipe :
 Santiago, Rueda 20258577
 Maxim Bérard 20304817
+Yaovi Florient Gadedjro ABagha 20225447
 
 
 ============================================================================
@@ -78,7 +79,10 @@ Question 3.1 (7 points) - Scénario S1
 Entrainement : 0.9900 | Validation : 0.9780 | Test : 0.9709
 
 (b) Ce que le modèle a appris (3 points) :
-Les mots les plus en faveur de ham sont des pronoms et termes de conversation quotidienne (me +3.1, my +2.9, i +2.7, but +2.4, ok +2.2). Pour spam, on retrouve du vocabulaire publicitaire ou de services surtaxes (tone +2.9, 16 +2.9, nokia +2.7, urgent +2.4, prize +2.4, claim +2.4, 150p +2.4). Ces deux ensembles sont bien separes et permettent clairement de distinguer les classes.
+Les mots les plus en faveur de ham sont des pronoms et termes de conversation quotidienne (me +3.1, my +2.9, i +2.7, but +2.4, ok +2.2). 
+Pour spam, on retrouve du vocabulaire publicitaire ou de services surtaxes 
+(tone +2.9, 16 +2.9, nokia +2.7, urgent +2.4, prize +2.4, claim +2.4, 150p +2.4). 
+Ces deux ensembles sont bien separes et permettent clairement de distinguer les classes.
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
@@ -88,14 +92,16 @@ Les mots les plus en faveur de ham sont des pronoms et termes de conversation qu
     Ni l'un ni l'autre : l'entrainement (0.9900) et le test (0.9709) sont tres eleves et proches (ecart de 0.0191).
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
-    Comme il n'y a que 42 spams en entrainement (13 %), le prior favorise ham et le lissage de Laplace penalise les spams aux mots rares ou hors vocabulaire. Aussi, l'independance conditionnelle ignore les combinaisons de mots.
+    Comme il n'y a que 42 spams en entrainement (13 %), le prior favorise ham et le lissage de Laplace penalise les spams aux mots rares ou hors vocabulaire. 
+    Aussi, l'independance conditionnelle ignore les combinaisons de mots.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
     Oui : malgre 300 exemples pour 800 attributs, le modele obtient 0.9709 en test (0.9780 en validation) et 0.9942 sur ham, avec un entrainement quasi instantane.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
-    Un MLP aurait moins bien convenu : sur 300 SMS creux a 800 mots, il aurait trop de parametres (risque de surapprentissage) et serait trop lent a reentrainer sur telephone.
+    Un MLP aurait moins bien convenu : sur 300 SMS creux a 800 mots, il aurait trop de parametres (risque de surapprentissage) 
+    et serait trop lent a reentrainer sur telephone.
 
 
 
@@ -106,24 +112,35 @@ Question 3.2 (7 points) - Scénario S2
 Entrainement : 0.9951 | Validation : 0.9849 | Test : 0.9911
 
 (b) Ce que le modèle a appris (3 points) :
-La premiere question demande si health=not_recom : si oui, le dossier est classe not_recom (2 576 cas sur 2 576). Sinon, l'arbre demande si la garde actuelle est tres critique (has_nurs=very_crit), puis critique (has_nurs=critical) ou si health=priority. C'est tres plausible : sante et urgence de garde dominent la priorite. L'arbre compte 365 noeuds, 183 feuilles et atteint la profondeur max 12, ce qui montre un decoupage fin des cas particuliers.
+La premiere question demande si health=not_recom : 
+si oui, le dossier est classe not_recom (2 576 cas sur 2 576). 
+Sinon, l'arbre demande si la garde actuelle est tres critique (has_nurs=very_crit), 
+puis critique (has_nurs=critical) ou si health=priority. C'est tres plausible : 
+sante et urgence de garde dominent la priorite. 
+L'arbre compte 365 noeuds, 183 feuilles et atteint la profondeur max 12, 
+ce qui montre un decoupage fin des cas particuliers.
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
-    La classe very_recom : 0.9706 en test (68 exemples), contre 1.0000 pour not_recom, 0.9914 pour spec_prior et 0.9829 pour priority.
+    La classe very_recom : 0.9706 en test (68 exemples), contre 1.0000 pour not_recom, 
+    0.9914 pour spec_prior et 0.9829 pour priority.
 
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
-    Ni l'un ni l'autre : l'entrainement (0.9951) et le test (0.9911) sont tres eleves et quasi identiques (ecart de 0.0040).
+    Ni l'un ni l'autre : l'entrainement (0.9951) et le test (0.9911) sont tres eleves 
+    et quasi identiques (ecart de 0.0040).
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
-    La classe very_recom ne represente que 3 % des donnees (198 en entrainement) et les coupures gloutonnes sur attributs binaires (one-hot) fragmentent l'espace jusqu'a la limite max_depth=12, laissant quelques feuilles moins pures.
+    La classe very_recom ne represente que 3 % des donnees (198 en entrainement) 
+    et les coupures gloutonnes sur attributs binaires (one-hot) fragmentent l'espace jusqu'a la limite max_depth=12, 
+    laissant quelques feuilles moins pures.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
     Oui : l'arbre atteint 0.9911 en test (1.0000 sur not_recom) tout en fournissant des regles claires et explicables des les premiers noeuds.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
-    Un MLP aurait moins bien convenu : meme avec de bonnes performances sur 7 774 dossiers, il reste une boite noire impossible a justifier aux familles devant le comite d'appel.
+    Un MLP aurait moins bien convenu : meme avec de bonnes performances sur 7 774 dossiers, 
+    il reste une boite noire impossible a justifier aux familles devant le comite d'appel.
 
 
 
@@ -131,27 +148,39 @@ La premiere question demande si health=not_recom : si oui, le dossier est classe
 Question 3.3 (7 points) - Scénario S3
 
 (a) Résultats - exactitude en entraînement, en validation et en test :
-Entrainement : 0.9794 | Validation : 0.9633 | Test : 0.9617
+Entrainement : 0.9794 
+ Validation : 0.9633 
+  Test : 0.9617
 
 (b) Ce que le modèle a appris (3 points) :
-La perte d'entrainement chute de 0.98 (epoque 1) a 0.22 (epoque 50), 0.10 (epoque 100) puis 0.06 a la fin (epoque 300). La perte de validation suit la meme descente (0.96, 0.23, 0.12) mais finit a 0.097. Il y a donc un petit ecart (0.06 contre 0.10) qui s'agrandit un peu. Les deux courbes oscillent apres l'epoque 150 (ex. 0.12 a l'epoque 250), et la validation est minimale a l'epoque 225 (0.084). Le reseau a presque fini d'apprendre : la baisse ralentit beaucoup.
+La perte d'entrainement chute de 0.98 -> 0.06 a la fin. La perte de validation fait de meme, mais finit a 0.097. 
+Il y a donc un petit ecart (0.06 contre 0.10) qui s'agrandit un peu. 
+Les deux courbes oscillent apres l'epoque 150, 
+et la validation est minimale a l'epoque 225 (0.084). 
+Conclusion: le reseau a presque fini d'apprendre : la baisse ralentit beaucoup.
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
     defaut_A : 0.9476 en test (191 exemples), contre 0.9559 pour defaut_B et 0.9805 pour conforme.
 
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
-    Ni l'un ni l'autre : entrainement 0.9794 et test 0.9617 sont tous deux eleves, avec un ecart de seulement 0.018 (leger debut de surapprentissage).
+     entrainement 0.9794 et test 0.9617 sont tous deux hauts, 
+    avec un ecart de seulement 0.018 
+    Conclusion: debut de surapprentissage.
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
-    Les classes defaut_A et defaut_B sont voisines et la frontiere est courbe : pres de celle-ci, un reseau de taille fixe (2 x 64 neurones) entraine par SGD bruite peut se tromper. Il n'y a que 1 800 exemples et aucun arret anticipe, d'ou les oscillations.
+    Les classes defaut_A et defaut_B sont voisines et la frontiere est courbe : 
+    pres de celle-ci, un reseau de taille fixe (2 x 64 neurones) entraine par SGD bruite peut se tromper. 
+    Il n'y a que 1 800 exemples et aucun arret anticipe, ce qui explique les oscillations.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
-    Oui : le MLP atteint 0.9617 en test, avec 0.9805 sur conforme et plus de 0.94 sur chaque defaut, malgre une frontiere courbe et des capteurs correles.
+    Oui : le MLP atteint 0.9617 en test, avec 0.9805 sur conforme et plus de 0.94 sur chaque defaut, 
+    malgre une frontiere courbe et des capteurs correles.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
-    Naive Bayes aurait moins bien convenu : il suppose les capteurs independants alors qu'ils sont fortement correles, et sa frontiere gaussienne ne peut pas bien suivre une frontiere courbe.
+    Naive Bayes aurait moins bien convenu : il suppose les capteurs independants alors qu'ils sont fortement correles, 
+    et sa frontiere gaussienne ne peut pas bien suivre une frontiere courbe dans notre cas.
 
 
 

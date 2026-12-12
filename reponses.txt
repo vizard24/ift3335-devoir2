@@ -163,10 +163,10 @@ Conclusion: le reseau a presque fini d'apprendre : la baisse ralentit beaucoup.
     - Classe sur laquelle le modèle se trompe le plus :
     defaut_A : 0.9476 en test (191 exemples), contre 0.9559 pour defaut_B et 0.9805 pour conforme.
 
-    - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
-     entrainement 0.9794 et test 0.9617 sont tous deux hauts, 
+    - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :   l'un ni l'autre : 
+    l' entrainement 0.9794 et test 0.9617 sont tous deux hauts, 
     avec un ecart de seulement 0.018 
-    Conclusion: debut de surapprentissage.
+    Conclusion: faible debut de surapprentissage.
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
     Les classes defaut_A et defaut_B sont voisines et la frontiere est courbe : 

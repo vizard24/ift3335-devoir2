@@ -11,6 +11,7 @@ reponses.txt.
 # Prénom, Nom et Matricule de chaque membre de l'équipe :
 # Santiago, Rueda 20258577
 # Maxim Bérard 20304817
+# Yaovi Florient Gadedjro Abagha 20225447
 #
 
 CHOIX = {

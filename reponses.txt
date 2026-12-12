@@ -9,6 +9,7 @@
 Prénom, Nom et Matricule de chaque membre de l'équipe :
 Santiago, Rueda 20258577
 Maxim Bérard 20304817
+Yaovi Florient Gadedjro Abagha 20225447
 
 
 ============================================================================
@@ -78,7 +79,10 @@ Question 3.1 (7 points) - Scénario S1
 Entrainement : 0.9900 | Validation : 0.9780 | Test : 0.9709
 
 (b) Ce que le modèle a appris (3 points) :
-Les mots les plus en faveur de ham sont des pronoms et termes de conversation quotidienne (me +3.1, my +2.9, i +2.7, but +2.4, ok +2.2). Pour spam, on retrouve du vocabulaire publicitaire ou de services surtaxes (tone +2.9, 16 +2.9, nokia +2.7, urgent +2.4, prize +2.4, claim +2.4, 150p +2.4). Ces deux ensembles sont bien separes et permettent clairement de distinguer les classes.
+Les mots les plus en faveur de ham sont des pronoms et termes de conversation quotidienne (me +3.1, my +2.9, i +2.7, but +2.4, ok +2.2). 
+Pour spam, on retrouve du vocabulaire publicitaire ou de services surtaxes 
+(tone +2.9, 16 +2.9, nokia +2.7, urgent +2.4, prize +2.4, claim +2.4, 150p +2.4). 
+Ces deux ensembles sont bien separes et permettent clairement de distinguer les classes.
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
@@ -88,14 +92,16 @@ Les mots les plus en faveur de ham sont des pronoms et termes de conversation qu
     Ni l'un ni l'autre : l'entrainement (0.9900) et le test (0.9709) sont tres eleves et proches (ecart de 0.0191).
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
-    Comme il n'y a que 42 spams en entrainement (13 %), le prior favorise ham et le lissage de Laplace penalise les spams aux mots rares ou hors vocabulaire. Aussi, l'independance conditionnelle ignore les combinaisons de mots.
+    Comme il n'y a que 42 spams en entrainement (13 %), le prior favorise ham et le lissage de Laplace penalise les spams aux mots rares ou hors vocabulaire. 
+    Aussi, l'independance conditionnelle ignore les combinaisons de mots.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
     Oui : malgre 300 exemples pour 800 attributs, le modele obtient 0.9709 en test (0.9780 en validation) et 0.9942 sur ham, avec un entrainement quasi instantane.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
-    Un MLP aurait moins bien convenu : sur 300 SMS creux a 800 mots, il aurait trop de parametres (risque de surapprentissage) et serait trop lent a reentrainer sur telephone.
+    Un MLP aurait moins bien convenu : sur 300 SMS creux a 800 mots, il aurait trop de parametres (risque de surapprentissage) 
+    et serait trop lent a reentrainer sur telephone.
 
 
 
@@ -106,46 +112,35 @@ Question 3.2 (7 points) - Scénario S2
 Entrainement : 0.9951 | Validation : 0.9849 | Test : 0.9911
 
 (b) Ce que le modèle a appris (3 points) :
-
-  1. « La sante de l'enfant rend-elle la garderie non recommandee? »
-     Si oui : not_recom (2 576 dossiers, aucune erreur).
-
-  2. Sinon : « La garde actuelle est-elle tres critique? » (has_nurs=very_crit)
-     Si oui : surtout spec_prior (895 sur 1 023).
-
-  3. Sinon : « Est-elle critique? » (has_nurs=critical)
-     Si non : surtout priority, et tous les very_recom.
-
-Plausible : la sante est un critere eliminatoire, et une garde critique
-signifie une famille en urgence.
-
-Taille : 365 noeuds, 183 feuilles (183 regles), profondeur 12. Les regles
-sont complexes : un refus s'explique en 1 condition, d'autres dossiers
-en 12. L'arbre entier n'est pas lisible d'un coup d'oeil.
+La premiere question demande si health=not_recom : 
+si oui, le dossier est classe not_recom (2 576 cas sur 2 576). 
+Sinon, l'arbre demande si la garde actuelle est tres critique (has_nurs=very_crit), 
+puis critique (has_nurs=critical) ou si health=priority. C'est tres plausible : 
+sante et urgence de garde dominent la priorite. 
+L'arbre compte 365 noeuds, 183 feuilles et atteint la profondeur max 12, 
+ce qui montre un decoupage fin des cas particuliers.
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
-    very_recom : 0.9706 (68 exemples), contre 0.9829 a 1.0000 pour les autres.
+    La classe very_recom : 0.9706 en test (68 exemples), contre 1.0000 pour not_recom, 
+    0.9914 pour spec_prior et 0.9829 pour priority.
 
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
-    Ni l'un ni l'autre : 0.9951 en entrainement, 0.9911 en test.
+    Ni l'un ni l'autre : l'entrainement (0.9951) et le test (0.9911) sont tres eleves 
+    et quasi identiques (ecart de 0.0040).
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
-    very_recom (3 % des dossiers) rapporte peu de gain d'information,
-    donc l'arbre ne l'isole que tout en bas. La profondeur maximale (12)
-    l'arrete avant que toutes les feuilles soient pures : quelques
-    very_recom restent melanges avec priority.
+    La classe very_recom ne represente que 3 % des donnees (198 en entrainement) 
+    et les coupures gloutonnes sur attributs binaires (one-hot) fragmentent l'espace jusqu'a la limite max_depth=12, 
+    laissant quelques feuilles moins pures.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
-    Oui : 0.9911 en test, et chaque decision s'explique par une suite de
-    conditions, comme l'exige le comite d'appel.
+    Oui : l'arbre atteint 0.9911 en test (1.0000 sur not_recom) tout en fournissant des regles claires et explicables des les premiers noeuds.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
-    Naive Bayes aurait moins bien convenu : il suppose les attributs
-    independants sachant la classe, alors que les agents raisonnaient par
-    cas (la finance pese selon la sante et la famille). Il ne capte pas
-    ces interactions, et une somme de poids s'explique mal a une famille.
+    Un MLP aurait moins bien convenu : meme avec de bonnes performances sur 7 774 dossiers, 
+    il reste une boite noire impossible a justifier aux familles devant le comite d'appel.
 
 
 
@@ -153,20 +148,39 @@ en 12. L'arbre entier n'est pas lisible d'un coup d'oeil.
 Question 3.3 (7 points) - Scénario S3
 
 (a) Résultats - exactitude en entraînement, en validation et en test :
+Entrainement : 0.9794 
+ Validation : 0.9633 
+  Test : 0.9617
 
 (b) Ce que le modèle a appris (3 points) :
+La perte d'entrainement chute de 0.98 -> 0.06 a la fin. La perte de validation fait de meme, mais finit a 0.097. 
+Il y a donc un petit ecart (0.06 contre 0.10) qui s'agrandit un peu. 
+Les deux courbes oscillent apres l'epoque 150, 
+et la validation est minimale a l'epoque 225 (0.084). 
+Conclusion: le reseau a presque fini d'apprendre : la baisse ralentit beaucoup.
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
+    defaut_A : 0.9476 en test (191 exemples), contre 0.9559 pour defaut_B et 0.9805 pour conforme.
 
-    - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
+    - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :   l'un ni l'autre : 
+    l' entrainement 0.9794 et test 0.9617 sont tous deux hauts, 
+    avec un ecart de seulement 0.018 
+    Conclusion: faible debut de surapprentissage.
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
+    Les classes defaut_A et defaut_B sont voisines et la frontiere est courbe : 
+    pres de celle-ci, un reseau de taille fixe (2 x 64 neurones) entraine par SGD bruite peut se tromper. 
+    Il n'y a que 1 800 exemples et aucun arret anticipe, ce qui explique les oscillations.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
+    Oui : le MLP atteint 0.9617 en test, avec 0.9805 sur conforme et plus de 0.94 sur chaque defaut, 
+    malgre une frontiere courbe et des capteurs correles.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
+    Naive Bayes aurait moins bien convenu : il suppose les capteurs independants alors qu'ils sont fortement correles, 
+    et sa frontiere gaussienne ne peut pas bien suivre une frontiere courbe dans notre cas.
 
 
 

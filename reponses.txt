@@ -131,20 +131,27 @@ La premiere question demande si health=not_recom : si oui, le dossier est classe
 Question 3.3 (7 points) - Scénario S3
 
 (a) Résultats - exactitude en entraînement, en validation et en test :
+Entrainement : 0.9794 | Validation : 0.9633 | Test : 0.9617
 
 (b) Ce que le modèle a appris (3 points) :
+La perte d'entrainement chute de 0.98 (epoque 1) a 0.22 (epoque 50), 0.10 (epoque 100) puis 0.06 a la fin (epoque 300). La perte de validation suit la meme descente (0.96, 0.23, 0.12) mais finit a 0.097. Il y a donc un petit ecart (0.06 contre 0.10) qui s'agrandit un peu. Les deux courbes oscillent apres l'epoque 150 (ex. 0.12 a l'epoque 250), et la validation est minimale a l'epoque 225 (0.084). Le reseau a presque fini d'apprendre : la baisse ralentit beaucoup.
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
+    defaut_A : 0.9476 en test (191 exemples), contre 0.9559 pour defaut_B et 0.9805 pour conforme.
 
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
+    Ni l'un ni l'autre : entrainement 0.9794 et test 0.9617 sont tous deux eleves, avec un ecart de seulement 0.018 (leger debut de surapprentissage).
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
+    Les classes defaut_A et defaut_B sont voisines et la frontiere est courbe : pres de celle-ci, un reseau de taille fixe (2 x 64 neurones) entraine par SGD bruite peut se tromper. Il n'y a que 1 800 exemples et aucun arret anticipe, d'ou les oscillations.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
+    Oui : le MLP atteint 0.9617 en test, avec 0.9805 sur conforme et plus de 0.94 sur chaque defaut, malgre une frontiere courbe et des capteurs correles.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
+    Naive Bayes aurait moins bien convenu : il suppose les capteurs independants alors qu'ils sont fortement correles, et sa frontiere gaussienne ne peut pas bien suivre une frontiere courbe.
 
 
 
